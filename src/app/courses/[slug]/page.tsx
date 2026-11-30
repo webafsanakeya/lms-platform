@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { db } from "@/prisma/db";
 import { getSession } from "@/lib/session";
 import { NeoCard, Sticker } from "@/components/neo";
@@ -9,7 +10,6 @@ import { ProgressBar } from "@/components/progress-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { connection } from "next/server";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -17,38 +17,42 @@ async function CourseDetail({ params }: Props) {
   await connection();
   const { slug } = await params;
 
-  const course = await db.orm.public.Course
-    .where({ slug, published: true })
-    .include("instructor", (u) => u.select("id", "name"))
-    .first();
+  // The course and the session do not depend on each other, so fetch them together
+  const [course, session] = await Promise.all([
+    db.orm.public.Course.where({ slug, published: true })
+      .include("instructor", (u) => u.select("id", "name"))
+      .first(),
+    getSession(),
+  ]);
 
   if (!course) notFound();
 
-  const session = await getSession();
+  // The enrollment check and the lessons also do not depend on each other
+  const [enrollment, lessons] = await Promise.all([
+    session?.role === "STUDENT"
+      ? db.orm.public.Enrollment.where({
+          userId: session.userId,
+          courseId: course.id,
+        }).first()
+      : Promise.resolve(null),
+    db.orm.public.Lesson.where({ courseId: course.id })
+      .select("id", "title", "position")
+      .orderBy((l) => l.position.asc())
+      .all(),
+  ]);
 
-  let enrolled = false;
-  if (session?.role === "STUDENT") {
-    const existing = await db.orm.public.Enrollment
-      .where({ userId: session.userId, courseId: course.id })
-      .first();
-    enrolled = existing !== null;
-  }
+  const enrolled = enrollment !== null;
 
   // Everyone can see the list of lessons; only these people can open them
   const isOwner = session?.userId === course.instructorId;
   const isAdmin = session?.role === "ADMIN";
   const canOpenLessons = enrolled || isOwner || isAdmin;
 
-  const lessons = await db.orm.public.Lesson
-    .where({ courseId: course.id })
-    .select("id", "title", "position")
-    .orderBy((l) => l.position.asc())
-    .all();
-
   let doneIds = new Set<number>();
   if (enrolled && session && lessons.length > 0) {
-    const rows = await db.orm.public.LessonProgress
-      .where({ userId: session.userId })
+    const rows = await db.orm.public.LessonProgress.where({
+      userId: session.userId,
+    })
       .where((p) => p.lessonId.in(lessons.map((l) => l.id)))
       .select("lessonId")
       .all();
@@ -156,7 +160,10 @@ async function CourseDetail({ params }: Props) {
 export default function CoursePage({ params }: Props) {
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
-      <Link href="/courses" className="inline-block py-2 text-sm font-semibold underline">
+      <Link
+        href="/courses"
+        className="inline-block py-2 text-sm font-semibold underline"
+      >
         ← All courses
       </Link>
       <Suspense
