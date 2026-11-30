@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { HeroCards } from "@/components/hero-cards";
 import { Reveal } from "@/components/reveal";
 import { LazyBlocks } from "@/components/lazy-blocks";
+import { DemoButtons } from "@/components/demo-buttons";
 
 const perks = ["Secure sign-in", "Role-based dashboards", "Open source"];
 
@@ -96,9 +97,10 @@ export default function HomePage() {
               Log in
             </Link>
           </div>
+          <DemoButtons className="mt-8" />
         </div>
 
-      <HeroCards />
+        <HeroCards />
       </section>
 
       {/* Facts strip */}
@@ -107,7 +109,9 @@ export default function HomePage() {
           <div className="flex flex-wrap gap-10">
             {facts.map((f) => (
               <div key={f.label}>
-                <p className="font-display text-4xl font-extrabold">{f.value}</p>
+                <p className="font-display text-4xl font-extrabold">
+                  {f.value}
+                </p>
                 <p className="max-w-[11rem] text-sm font-medium">{f.label}</p>
               </div>
             ))}
@@ -132,13 +136,15 @@ export default function HomePage() {
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {steps.map((s, i) => (
             <Reveal key={s.n} delay={i * 0.1}>
-            <NeoCard key={s.n} className={cn("h-full p-6", s.color)}>
-              <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-ink bg-white font-display text-lg font-extrabold text-ink">
-                {s.n}
-              </span>
-              <h3 className="mt-4 font-display text-xl font-bold">{s.title}</h3>
-              <p className="mt-2 text-sm">{s.text}</p>
-            </NeoCard>
+              <NeoCard key={s.n} className={cn("h-full p-6", s.color)}>
+                <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-ink bg-white font-display text-lg font-extrabold text-ink">
+                  {s.n}
+                </span>
+                <h3 className="mt-4 font-display text-xl font-bold">
+                  {s.title}
+                </h3>
+                <p className="mt-2 text-sm">{s.text}</p>
+              </NeoCard>
             </Reveal>
           ))}
         </div>
@@ -157,13 +163,15 @@ export default function HomePage() {
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {roles.map((r, i) => (
               <Reveal key={r.title} delay={i * 0.1}>
-              <NeoCard key={r.title} className={cn("h-full p-6", r.color)}>
-                <h3 className="font-display text-2xl font-extrabold">{r.title}</h3>
-                <p className="mt-3 text-sm">{r.text}</p>
-                <p className="mt-5 inline-block border-2 border-ink bg-white px-2 py-1 text-xs font-semibold text-ink">
-                  Coming soon: {r.soon}
-                </p>
-              </NeoCard>
+                <NeoCard key={r.title} className={cn("h-full p-6", r.color)}>
+                  <h3 className="font-display text-2xl font-extrabold">
+                    {r.title}
+                  </h3>
+                  <p className="mt-3 text-sm">{r.text}</p>
+                  <p className="mt-5 inline-block border-2 border-ink bg-white px-2 py-1 text-xs font-semibold text-ink">
+                    Coming soon: {r.soon}
+                  </p>
+                </NeoCard>
               </Reveal>
             ))}
           </div>
@@ -171,29 +179,29 @@ export default function HomePage() {
       </section>
 
       {/* Call to action */}
-{/* Call to action */}
-<section className="mx-auto max-w-6xl px-4 py-20">
-  <div className="grid items-center gap-6 overflow-hidden rounded-2xl border-2 border-ink bg-brand-purple p-10 text-white shadow-hard-lg md:grid-cols-2">
-    <div className="text-center md:text-left">
-      <h2 className="font-display text-3xl font-extrabold sm:text-5xl">
-        Ready to try it?
-      </h2>
-      <p className="mt-3 max-w-md text-sm">
-        Create an account in a few seconds and look around.
-      </p>
-      <Link
-        href="/register"
-        className={cn(
-          buttonVariants({ size: "lg" }),
-          "mt-6 rounded-lg border-2 border-ink bg-brand-yellow font-semibold text-ink shadow-hard transition hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none",
-        )}
-      >
-        Get started free
-      </Link>
-    </div>
-    <LazyBlocks />
-  </div>
-</section>
+      {/* Call to action */}
+      <section className="mx-auto max-w-6xl px-4 py-20">
+        <div className="grid items-center gap-6 overflow-hidden rounded-2xl border-2 border-ink bg-brand-purple p-10 text-white shadow-hard-lg md:grid-cols-2">
+          <div className="text-center md:text-left">
+            <h2 className="font-display text-3xl font-extrabold sm:text-5xl">
+              Ready to try it?
+            </h2>
+            <p className="mt-3 max-w-md text-sm">
+              Create an account in a few seconds and look around.
+            </p>
+            <Link
+              href="/register"
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "mt-6 rounded-lg border-2 border-ink bg-brand-yellow font-semibold text-ink shadow-hard transition hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none",
+              )}
+            >
+              Get started free
+            </Link>
+          </div>
+          <LazyBlocks />
+        </div>
+      </section>
     </main>
   );
 }

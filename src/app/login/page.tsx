@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NeoCard, Sticker } from "@/components/neo";
+import { DemoButtons } from "@/components/demo-buttons";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -95,6 +96,9 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-6 text-center text-sm">
+          <div className="mt-6 border-t-2 border-dashed border-ink pt-6">
+            <DemoButtons />
+          </div>
           Don&apos;t have an account?{" "}
           <Link href="/register" className="font-semibold underline">
             Register
