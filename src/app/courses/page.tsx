@@ -6,6 +6,7 @@ import { db } from "@/prisma/db";
 import { NeoCard, Sticker } from "@/components/neo";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { CourseGridSkeleton } from "@/components/skeletons";
 
 export const metadata: Metadata = {
   title: "Courses | LMS Platform",
@@ -76,11 +77,9 @@ export default function CoursesPage() {
       <h1 className="mt-4 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
         Browse courses
       </h1>
-      <Suspense
-        fallback={<p className="mt-10 text-sm font-medium">Loading courses...</p>}
-      >
-        <CourseGrid />
-      </Suspense>
+     <Suspense fallback={<CourseGridSkeleton/>}>
+  <CourseGrid />
+</Suspense>
     </main>
   );
 }

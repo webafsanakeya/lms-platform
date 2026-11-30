@@ -5,6 +5,7 @@ import { getSession } from "@/lib/session";
 import { db } from "@/prisma/db";
 import { NeoCard } from "@/components/neo";
 import { ProgressBar } from "@/components/progress-bar";
+import { DashboardSkeleton } from "@/components/skeletons";
 
 type MyCourse = { id: number; title: string; slug: string };
 
@@ -154,11 +155,9 @@ async function DashboardContent() {
 export default function DashboardPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
-      <Suspense
-        fallback={<p className="text-sm font-medium">Loading your dashboard...</p>}
-      >
-        <DashboardContent />
-      </Suspense>
+     <Suspense fallback={<DashboardSkeleton/>}>
+  <DashboardContent />
+</Suspense>
     </main>
   );
 }
