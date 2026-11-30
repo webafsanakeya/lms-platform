@@ -10,6 +10,7 @@ import { ProgressBar } from "@/components/progress-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { CourseDetailSkeleton } from "@/components/skeletons";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -166,11 +167,9 @@ export default function CoursePage({ params }: Props) {
       >
         ← All courses
       </Link>
-      <Suspense
-        fallback={<p className="mt-6 text-sm font-medium">Loading course...</p>}
-      >
-        <CourseDetail params={params} />
-      </Suspense>
+     <Suspense fallback={<CourseDetailSkeleton/>}>
+  <CourseDetail params={params} />
+</Suspense>
     </main>
   );
 }

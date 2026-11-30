@@ -7,6 +7,7 @@ import { NeoCard, Sticker } from "@/components/neo";
 import { MarkCompleteButton } from "@/components/mark-complete-button";
 import { ProgressBar } from "@/components/progress-bar";
 import { cn } from "@/lib/utils";
+import { LessonSkeleton } from "@/components/skeletons";
 
 type Props = { params: Promise<{ slug: string; position: string }> };
 
@@ -153,10 +154,10 @@ async function LessonContent({ params }: Props) {
 export default function LessonPage({ params }: Props) {
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
-      <Suspense fallback={<p className="text-sm font-medium">Loading lesson...</p>}>
-        <BackLink params={params} />
-        <LessonContent params={params} />
-      </Suspense>
+      <Suspense fallback={<LessonSkeleton/>}>
+  <BackLink params={params} />
+  <LessonContent params={params} />
+</Suspense>
     </main>
   );
 }
