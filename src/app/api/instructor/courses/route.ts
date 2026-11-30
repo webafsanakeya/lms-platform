@@ -9,8 +9,9 @@ export async function GET() {
   if ("error" in result) return result.error;
   const { session } = result;
 
-  const courses = await db.orm.public.Course
-    .where({ instructorId: session.userId })
+  const courses = await db.orm.public.Course.where({
+    instructorId: session.userId,
+  })
     .select("id", "title", "slug", "published")
     .all();
 
@@ -44,6 +45,18 @@ export async function POST(request: Request) {
         })),
       },
       { status: 400 },
+    );
+  }
+
+  // Keep the catalog from being flooded
+  const MAX_COURSES = 20;
+  const { total } = await db.orm.public.Course.where({
+    instructorId: session.userId,
+  }).aggregate((a) => ({ total: a.count() }));
+  if (total >= MAX_COURSES) {
+    return NextResponse.json(
+      { error: `You can have at most ${MAX_COURSES} courses` },
+      { status: 403 },
     );
   }
 

@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { db } from "@/prisma/db";
 import { registerSchema } from "@/lib/validations";
 import { createSession } from "@/lib/session";
+import { isDemoEmail } from "@/lib/demo";
 
 export async function POST(request: Request) {
   // 1. Body pora. Vul JSON hole 400
@@ -29,6 +30,12 @@ export async function POST(request: Request) {
   }
   const { name, password } = parsed.data;
   const email = parsed.data.email.toLowerCase();
+    if (isDemoEmail(email)) {
+    return NextResponse.json(
+      { error: "This email address is reserved" },
+      { status: 400 },
+    );
+  }
 
   // Step A: ei email diye age-i user ache kina dekho
 
