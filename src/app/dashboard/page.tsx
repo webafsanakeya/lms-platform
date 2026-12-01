@@ -7,7 +7,7 @@ import { NeoCard } from "@/components/neo";
 import { ProgressBar } from "@/components/progress-bar";
 import { DashboardSkeleton } from "@/components/skeletons";
 
-type MyCourse = { id: number; title: string; slug: string };
+type MyCourse = { id: number; title: string; slug: string; published?: boolean };
 
 async function DashboardContent() {
   const session = await getSession();
@@ -27,6 +27,9 @@ async function DashboardContent() {
   let completedLessons = 0;
   const progress = new Map<number, { done: number; total: number }>();
 
+  // Instructors: how many courses are public
+  let publishedCount = 0;
+
   if (session.role === "STUDENT") {
     const enrollments = await db.orm.public.Enrollment
       .where({ userId: session.userId })
@@ -39,14 +42,16 @@ async function DashboardContent() {
 
     const courseIds = myCourses.map((c) => c.id);
     if (courseIds.length > 0) {
-      const lessons = await db.orm.public.Lesson
-        .where((l) => l.courseId.in(courseIds))
-        .select("id", "courseId")
-        .all();
-      const doneRows = await db.orm.public.LessonProgress
-        .where({ userId: session.userId })
-        .select("lessonId")
-        .all();
+      const [lessons, doneRows] = await Promise.all([
+        db.orm.public.Lesson
+          .where((l) => l.courseId.in(courseIds))
+          .select("id", "courseId")
+          .all(),
+        db.orm.public.LessonProgress
+          .where({ userId: session.userId })
+          .select("lessonId")
+          .all(),
+      ]);
       const doneIds = new Set(doneRows.map((r) => r.lessonId));
 
       for (const l of lessons) {
@@ -62,17 +67,20 @@ async function DashboardContent() {
   } else if (session.role === "INSTRUCTOR") {
     const rows = await db.orm.public.Course
       .where({ instructorId: session.userId })
-      .select("id", "title", "slug")
+      .select("id", "title", "slug", "published")
+      .orderBy((c) => c.id.asc())
       .all();
     myCourses = rows;
     statLabel = "Your courses";
     statValue = rows.length;
+    publishedCount = rows.filter((r) => r.published).length;
   } else {
     const rows = await db.orm.public.User.select("id").all();
     statValue = rows.length;
   }
 
   const isStudent = session.role === "STUDENT";
+  const isInstructor = session.role === "INSTRUCTOR";
 
   return (
     <>
@@ -88,11 +96,19 @@ async function DashboardContent() {
           <p className="text-sm font-medium">{statLabel}</p>
           <p className="mt-2 font-display text-5xl font-extrabold">{statValue}</p>
         </NeoCard>
+
         {isStudent ? (
           <NeoCard className="bg-brand-green p-6">
             <p className="text-sm font-medium">Lessons completed</p>
             <p className="mt-2 font-display text-5xl font-extrabold">
               {completedLessons}
+            </p>
+          </NeoCard>
+        ) : isInstructor ? (
+          <NeoCard className="bg-brand-green p-6">
+            <p className="text-sm font-medium">Published courses</p>
+            <p className="mt-2 font-display text-5xl font-extrabold">
+              {publishedCount}
             </p>
           </NeoCard>
         ) : (
@@ -111,22 +127,53 @@ async function DashboardContent() {
 
           {myCourses.length === 0 ? (
             <p className="mt-4 inline-block border-2 border-dashed border-ink px-3 py-2 text-sm">
-              {isStudent
-                ? "You have not enrolled in a course yet."
-                : "You have no courses yet."}{" "}
-              <Link href="/courses" className="font-semibold underline">
-                Browse courses
-              </Link>
+              {isStudent ? (
+                <>
+                  You have not enrolled in a course yet.{" "}
+                  <Link href="/courses" className="font-semibold underline">
+                    Browse courses
+                  </Link>
+                </>
+              ) : (
+                <>
+                  You have no courses yet.{" "}
+                  <Link
+                    href="/instructor/courses/new"
+                    className="font-semibold underline"
+                  >
+                    Create your first course
+                  </Link>
+                </>
+              )}
             </p>
           ) : (
             <ul className="mt-4 grid gap-4 sm:grid-cols-2">
               {myCourses.map((c) => {
                 const p = progress.get(c.id);
+                // Students open the public course page. Instructors manage the course,
+                // because a draft has no public page.
+                const href = isStudent
+                  ? `/courses/${c.slug}`
+                  : `/instructor/courses/${c.slug}/lessons`;
+
                 return (
                   <li key={c.id}>
-                    <Link href={`/courses/${c.slug}`} className="block">
+                    <Link href={href} className="block">
                       <NeoCard className="p-4 transition hover:-translate-y-1">
-                        <p className="font-display text-lg font-bold">{c.title}</p>
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="font-display text-lg font-bold">{c.title}</p>
+                          {isInstructor && (
+                            <span
+                              className={
+                                c.published
+                                  ? "shrink-0 border-2 border-ink bg-brand-green px-2 py-0.5 text-xs font-semibold"
+                                  : "shrink-0 border-2 border-ink bg-brand-yellow px-2 py-0.5 text-xs font-semibold"
+                              }
+                            >
+                              {c.published ? "Published" : "Draft"}
+                            </span>
+                          )}
+                        </div>
                         {isStudent && (
                           <div className="mt-3">
                             {p && p.total > 0 ? (
@@ -137,7 +184,7 @@ async function DashboardContent() {
                           </div>
                         )}
                         <p className="mt-3 text-xs underline">
-                          {isStudent ? "Continue learning" : "View course"}
+                          {isStudent ? "Continue learning" : "Manage lessons"}
                         </p>
                       </NeoCard>
                     </Link>
@@ -155,9 +202,9 @@ async function DashboardContent() {
 export default function DashboardPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
-     <Suspense fallback={<DashboardSkeleton/>}>
-  <DashboardContent />
-</Suspense>
+      <Suspense fallback={<DashboardSkeleton />}>
+        <DashboardContent />
+      </Suspense>
     </main>
   );
 }
