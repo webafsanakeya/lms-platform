@@ -39,20 +39,20 @@ const steps = [
 const roles = [
   {
     title: "Student",
-    text: "Your dashboard shows how many courses you are enrolled in.",
-    soon: "Course catalog and enrollment",
+    text: "Enroll in courses, read lessons and track your progress on a personal dashboard.",
+    soon: "Payments and an AI study assistant",
     color: "bg-brand-blue text-white",
   },
   {
     title: "Instructor",
-    text: "A protected API returns only the courses that belong to you.",
-    soon: "Create and edit courses",
+    text: "Create courses, publish them and add lessons. You only ever see and change your own courses.",
+    soon: "Editing and deleting courses and lessons",
     color: "bg-brand-green text-ink",
   },
   {
     title: "Admin",
-    text: "An admin-only endpoint lists every user, without password hashes.",
-    soon: "User management",
+    text: "See platform stats and change any user's role from a single table.",
+    soon: "Deactivating accounts",
     color: "bg-brand-yellow text-ink",
   },
 ];
@@ -169,7 +169,7 @@ export default function HomePage() {
                   </h3>
                   <p className="mt-3 text-sm">{r.text}</p>
                   <p className="mt-5 inline-block border-2 border-ink bg-white px-2 py-1 text-xs font-semibold text-ink">
-                    Coming soon: {r.soon}
+                    Coming soon: Next: {r.soon}
                   </p>
                 </NeoCard>
               </Reveal>
