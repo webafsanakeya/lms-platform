@@ -43,3 +43,4 @@ node_modules/
 dist/
 .env
 cookies*.txt
+"test:e2e": "playwright test"
