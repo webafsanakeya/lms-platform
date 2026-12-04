@@ -25,9 +25,9 @@ jobs:
           --health-timeout 5s
           --health-retries 10
 
-    env:
+       env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/lms_e2e
-      JWT_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      SESSION_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
 
     steps:
       - uses: actions/checkout@v6
