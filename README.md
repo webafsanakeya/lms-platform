@@ -1,6 +1,7 @@
 # LMS Platform
 
 ![CI](https://github.com/webafsanakeya/lms-platform/actions/workflows/ci.yml/badge.svg)
+[![E2E](https://github.com/webafsanakeya/lms-platform/actions/workflows/e2e.yml/badge.svg)](https://github.com/webafsanakeya/lms-platform/actions/workflows/e2e.yml)
 
 A full-stack learning platform built with Next.js, TypeScript, Prisma 8 and PostgreSQL. Students enroll in courses, read lessons and track their progress; instructors create courses and add lessons; admins manage roles. It has secure authentication, role-based access and a neo-brutalist interface with 3D motion.
 
@@ -22,6 +23,12 @@ A full-stack learning platform built with Next.js, TypeScript, Prisma 8 and Post
 </p>
 
 ## Features
+
+## Testing
+
+- **Unit tests (Vitest):** validation, progress math, rate limiting, demo accounts. Run with `npm test`.
+- **End-to-end tests (Playwright):** an instructor publishes a course and a lesson, a new student registers, enrolls and completes the lesson, and the dashboard shows the progress. Also checks API security rules (401 without a session, no admin demo login, reserved demo domain, 429 after repeated failed logins). Run with `npm run test:e2e`.
+- Both run in GitHub Actions on every pull request. The E2E job uses a throwaway Postgres container, so it never touches real data.
 
 **For students**
 
@@ -176,6 +183,9 @@ migrations/         # Prisma migration history
 - [ ] An AI study assistant for lessons
 - [ ] Docker setup and cloud deployment
 
+- Failed logins are rate limited per email (5) and per IP (20) in a 15-minute window, stored in Postgres because serverless has no shared memory.
+- Security headers are set in `next.config.ts` and the `X-Powered-By` header is hidden.
+  
 ## What I learned
 
 - Designing a relational schema with Prisma 8 contracts, and applying migrations to separate development and production databases in a safe order
