@@ -12,7 +12,7 @@ const perks = ["Secure sign-in", "Role-based dashboards", "Open source"];
 const facts = [
   { value: "3", label: "user roles" },
   { value: "2", label: "layers of access checks" },
-  { value: "CI", label: "lint, test and build on every PR" },
+  { value: "CI", label: "lint, tests and E2E on every PR" },
 ];
 
 const steps = [
@@ -65,7 +65,7 @@ export default function HomePage() {
         <div>
           <Sticker>Learn by doing</Sticker>
           <h1 className="mt-6 font-display text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl">
-            Learn skills that get you hired
+            Learn one lesson at a time
           </h1>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
             {perks.map((p) => (
@@ -169,7 +169,7 @@ export default function HomePage() {
                   </h3>
                   <p className="mt-3 text-sm">{r.text}</p>
                   <p className="mt-5 inline-block border-2 border-ink bg-white px-2 py-1 text-xs font-semibold text-ink">
-                    Coming soon: Next: {r.soon}
+                    Next: {r.soon}
                   </p>
                 </NeoCard>
               </Reveal>
@@ -178,7 +178,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Call to action */}
       {/* Call to action */}
       <section className="mx-auto max-w-6xl px-4 py-20">
         <div className="grid items-center gap-6 overflow-hidden rounded-2xl border-2 border-ink bg-brand-purple p-10 text-white shadow-hard-lg md:grid-cols-2">
