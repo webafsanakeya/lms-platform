@@ -9,10 +9,6 @@ A full-stack learning platform built with Next.js, TypeScript, Prisma 8 and Post
 
 **No sign-up needed:** use the **Try as a student** and **Try as an instructor** buttons on the home page. The demo accounts are shared, so their data may change.
 
-**Live demo:** https://lms-platform-mu-ten.vercel.app
-
-**No sign-up needed:** use the **Try as a student** and **Try as an instructor** buttons on the home page. The demo accounts are shared, so their data may change.
-
 <p>
   <img src="docs/home.png" alt="Home page" width="49%">
   <img src="docs/catalog.png" alt="Course catalog" width="49%">
