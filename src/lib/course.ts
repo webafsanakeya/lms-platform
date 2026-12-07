@@ -40,3 +40,11 @@ export const createCourseSchema = z.object({
     .max(1000000, "Price cannot be more than $10,000"),
   published: z.boolean(),
 });
+
+// For editing: every field is optional, but at least one must be sent.
+// The slug is not editable on purpose, so links to the course keep working.
+export const updateCourseSchema = createCourseSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Send at least one field to update",
+  });
