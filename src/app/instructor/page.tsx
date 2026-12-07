@@ -21,12 +21,16 @@ async function InstructorContent() {
 
   // Instructors only ever see their own courses; admins see all of them
   const courses = isAdmin
-    ? await db.orm.public.Course
-        .select("id", "title", "slug", "published", "priceCents")
+    ? await db.orm.public.Course.select(
+        "id",
+        "title",
+        "slug",
+        "published",
+        "priceCents",
+      )
         .orderBy((c) => c.id.asc())
         .all()
-    : await db.orm.public.Course
-        .where({ instructorId: session.userId })
+    : await db.orm.public.Course.where({ instructorId: session.userId })
         .select("id", "title", "slug", "published", "priceCents")
         .orderBy((c) => c.id.asc())
         .all();
@@ -90,6 +94,12 @@ async function InstructorContent() {
                   )}
                   {!isAdmin && (
                     <>
+                      <Link
+                        href={`/instructor/courses/${c.slug}/edit`}
+                        className="inline-block py-1 text-sm font-semibold underline"
+                      >
+                        Edit
+                      </Link>
                       <Link
                         href={`/instructor/courses/${c.slug}/lessons`}
                         className="inline-block py-1 text-sm font-semibold underline"

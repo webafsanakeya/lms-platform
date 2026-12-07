@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { slugify, dollarsToCents, createCourseSchema } from "./course";
+import {
+  slugify,
+  dollarsToCents,
+  createCourseSchema,
+  updateCourseSchema,
+} from "./course";
 
 describe("slugify", () => {
   it("lowercases and joins words with dashes", () => {
@@ -57,21 +62,28 @@ describe("createCourseSchema", () => {
   });
 
   it("rejects a short title", () => {
-    expect(createCourseSchema.safeParse({ ...valid, title: "Hi" }).success).toBe(false);
+    expect(
+      createCourseSchema.safeParse({ ...valid, title: "Hi" }).success,
+    ).toBe(false);
   });
 
   it("rejects a short description", () => {
     expect(
-      createCourseSchema.safeParse({ ...valid, description: "Too short" }).success,
+      createCourseSchema.safeParse({ ...valid, description: "Too short" })
+        .success,
     ).toBe(false);
   });
 
   it("rejects a negative price", () => {
-    expect(createCourseSchema.safeParse({ ...valid, priceCents: -1 }).success).toBe(false);
+    expect(
+      createCourseSchema.safeParse({ ...valid, priceCents: -1 }).success,
+    ).toBe(false);
   });
 
   it("rejects a price that is not a whole number of cents", () => {
-    expect(createCourseSchema.safeParse({ ...valid, priceCents: 10.5 }).success).toBe(false);
+    expect(
+      createCourseSchema.safeParse({ ...valid, priceCents: 10.5 }).success,
+    ).toBe(false);
   });
 
   it("requires the published flag", () => {
@@ -80,3 +92,33 @@ describe("createCourseSchema", () => {
     expect(createCourseSchema.safeParse(withoutPublished).success).toBe(false);
   });
 });
+
+describe("updateCourseSchema", () => {
+  it("accepts a single field", () => {
+    expect(updateCourseSchema.safeParse({ published: true }).success).toBe(
+      true,
+    );
+    expect(updateCourseSchema.safeParse({ priceCents: 0 }).success).toBe(true);
+  });
+
+  it("accepts several fields together", () => {
+    const body = {
+      title: "TypeScript Essentials",
+      description: "Types, interfaces and generics for everyday projects.",
+      priceCents: 1999,
+    };
+    expect(updateCourseSchema.safeParse(body).success).toBe(true);
+  });
+
+  it("rejects an empty body", () => {
+    expect(updateCourseSchema.safeParse({}).success).toBe(false);
+  });
+
+  it("still validates the fields that are sent", () => {
+    expect(updateCourseSchema.safeParse({ title: "Hi" }).success).toBe(false);
+    expect(updateCourseSchema.safeParse({ priceCents: -5 }).success).toBe(
+      false,
+    );
+  });
+});
+
