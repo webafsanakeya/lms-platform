@@ -1,3 +1,4 @@
+import { DeleteLessonButton } from "@/components/delete-lesson-button";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -17,14 +18,15 @@ async function LessonsContent({ params }: Props) {
   if (session.role !== "INSTRUCTOR") redirect("/instructor");
 
   // Only the owner can manage a course's lessons
-  const course = await db.orm.public.Course
-    .where({ slug, instructorId: session.userId })
+  const course = await db.orm.public.Course.where({
+    slug,
+    instructorId: session.userId,
+  })
     .select("id", "title", "slug")
     .first();
   if (!course) notFound();
 
-  const lessons = await db.orm.public.Lesson
-    .where({ courseId: course.id })
+  const lessons = await db.orm.public.Lesson.where({ courseId: course.id })
     .select("id", "title", "position")
     .orderBy((l) => l.position.asc())
     .all();
@@ -54,6 +56,15 @@ async function LessonsContent({ params }: Props) {
                       {l.position}
                     </span>
                     <span className="font-medium">{l.title}</span>
+                    <div className="ml-auto flex flex-wrap items-center gap-4">
+                      <Link
+                        href={`/instructor/courses/${course.slug}/lessons/${l.id}/edit`}
+                        className="inline-block py-1 text-sm font-semibold underline"
+                      >
+                        Edit
+                      </Link>
+                      <DeleteLessonButton slug={course.slug} lessonId={l.id} />
+                    </div>
                   </NeoCard>
                 </li>
               ))}
