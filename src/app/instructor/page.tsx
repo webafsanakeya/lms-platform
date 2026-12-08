@@ -8,6 +8,7 @@ import { PublishToggle } from "@/components/publish-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { DeleteCourseButton } from "@/components/delete-course-button";
 
 async function InstructorContent() {
   // The proxy already redirects, but every page checks the role again on the server
@@ -107,6 +108,7 @@ async function InstructorContent() {
                         Manage lessons
                       </Link>
                       <PublishToggle slug={c.slug} published={c.published} />
+                      <DeleteCourseButton slug={c.slug} />
                     </>
                   )}
                 </div>

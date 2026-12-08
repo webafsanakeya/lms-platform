@@ -53,3 +53,25 @@ export async function PATCH(request: Request, { params }: Context) {
     published: updated.published,
   });
 }
+
+// Delete one of the instructor's own courses. Its lessons, enrollments and
+// lesson progress are removed with it (onDelete: Cascade in the contract).
+export async function DELETE(_request: Request, { params }: Context) {
+  const result = await requireRole(["INSTRUCTOR"]);
+  if ("error" in result) return result.error;
+  const { session } = result;
+
+  const { slug } = await params;
+
+  // Ownership: match the slug AND the owner. Someone else's course answers
+  // 404, the same as a course that does not exist.
+  const deleted = await db.orm.public.Course
+    .where({ slug, instructorId: session.userId })
+    .delete();
+
+  if (!deleted) {
+    return NextResponse.json({ error: "Course not found" }, { status: 404 });
+  }
+
+  return NextResponse.json({ deleted: true });
+}
