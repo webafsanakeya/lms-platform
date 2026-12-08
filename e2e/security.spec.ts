@@ -7,6 +7,35 @@ test.describe("API security rules", () => {
     expect(res.status()).toBe(401);
   });
 
+  test("editing and deleting without a session returns 401", async ({ request }) => {
+    const course = "/api/instructor/courses/some-course";
+    expect((await request.patch(course, { data: { title: "Hacked" } })).status()).toBe(401);
+    expect((await request.delete(course)).status()).toBe(401);
+    expect(
+      (await request.patch(`${course}/lessons/1`, { data: { title: "Hacked" } })).status(),
+    ).toBe(401);
+    expect((await request.delete(`${course}/lessons/1`)).status()).toBe(401);
+  });
+
+  test("a student cannot edit or delete courses and lessons (403)", async ({ request }) => {
+    const login = await request.post("/api/demo-login", { data: { role: "STUDENT" } });
+    expect(login.status()).toBe(200);
+
+    const course = "/api/instructor/courses/some-course";
+    expect((await request.patch(course, { data: { title: "Hacked" } })).status()).toBe(403);
+    expect((await request.delete(course)).status()).toBe(403);
+    expect((await request.delete(`${course}/lessons/1`)).status()).toBe(403);
+  });
+
+  test("an instructor gets 404 for a course that is not theirs", async ({ request }) => {
+    const login = await request.post("/api/demo-login", { data: { role: "INSTRUCTOR" } });
+    expect(login.status()).toBe(200);
+
+    const course = "/api/instructor/courses/html-and-css-foundations";
+    expect((await request.patch(course, { data: { title: "Hacked title" } })).status()).toBe(404);
+    expect((await request.delete(course)).status()).toBe(404);
+  });
+
   test("demo login refuses the ADMIN role", async ({ request }) => {
     const res = await request.post("/api/demo-login", { data: { role: "ADMIN" } });
     expect(res.status()).toBe(400);
