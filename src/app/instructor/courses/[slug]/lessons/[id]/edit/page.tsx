@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { db } from "@/prisma/db";
@@ -21,14 +20,18 @@ async function EditLessonContent({ params }: Props) {
 
   // The course must be the instructor's own, and the lesson must be in that course.
   // Anything else is a 404, the same rule as the API.
-  const course = await db.orm.public.Course
-    .where({ slug, instructorId: session.userId })
+  const course = await db.orm.public.Course.where({
+    slug,
+    instructorId: session.userId,
+  })
     .select("id")
     .first();
   if (!course) notFound();
 
-  const lesson = await db.orm.public.Lesson
-    .where({ id: lessonId, courseId: course.id })
+  const lesson = await db.orm.public.Lesson.where({
+    id: lessonId,
+    courseId: course.id,
+  })
     .select("id", "title", "content")
     .first();
   if (!lesson) notFound();
