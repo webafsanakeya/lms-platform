@@ -8,6 +8,7 @@ import { MarkCompleteButton } from "@/components/mark-complete-button";
 import { ProgressBar } from "@/components/progress-bar";
 import { cn } from "@/lib/utils";
 import { LessonSkeleton } from "@/components/skeletons";
+import { Markdown } from "@/components/markdown";
 
 type Props = { params: Promise<{ slug: string; position: string }> };
 
@@ -19,8 +20,7 @@ async function LessonContent({ params }: Props) {
   const session = await getSession();
   if (!session) redirect("/login");
 
-  const course = await db.orm.public.Course
-    .where({ slug })
+  const course = await db.orm.public.Course.where({ slug })
     .select("id", "title", "slug", "instructorId", "published")
     .first();
   if (!course) notFound();
@@ -31,9 +31,10 @@ async function LessonContent({ params }: Props) {
 
   let enrolled = false;
   if (isStudent) {
-    const enrollment = await db.orm.public.Enrollment
-      .where({ userId: session.userId, courseId: course.id })
-      .first();
+    const enrollment = await db.orm.public.Enrollment.where({
+      userId: session.userId,
+      courseId: course.id,
+    }).first();
     enrolled = enrollment !== null;
   }
 
@@ -43,22 +44,23 @@ async function LessonContent({ params }: Props) {
     notFound();
   }
 
-  const lessons = await db.orm.public.Lesson
-    .where({ courseId: course.id })
+  const lessons = await db.orm.public.Lesson.where({ courseId: course.id })
     .select("id", "title", "position")
     .orderBy((l) => l.position.asc())
     .all();
 
-  const lesson = await db.orm.public.Lesson
-    .where({ courseId: course.id, position })
-    .first();
+  const lesson = await db.orm.public.Lesson.where({
+    courseId: course.id,
+    position,
+  }).first();
   if (!lesson) notFound();
 
   // Which lessons has this student finished?
   let doneIds = new Set<number>();
   if (isStudent && lessons.length > 0) {
-    const rows = await db.orm.public.LessonProgress
-      .where({ userId: session.userId })
+    const rows = await db.orm.public.LessonProgress.where({
+      userId: session.userId,
+    })
       .where((p) => p.lessonId.in(lessons.map((l) => l.id)))
       .select("lessonId")
       .all();
@@ -81,8 +83,8 @@ async function LessonContent({ params }: Props) {
         </h1>
 
         <NeoCard className="mt-6 p-6">
-          <div className="whitespace-pre-wrap text-base leading-relaxed">
-            {lesson.content}
+          <div className="text-base">
+            <Markdown>{lesson.content}</Markdown>
           </div>
         </NeoCard>
 
@@ -154,10 +156,10 @@ async function LessonContent({ params }: Props) {
 export default function LessonPage({ params }: Props) {
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
-      <Suspense fallback={<LessonSkeleton/>}>
-  <BackLink params={params} />
-  <LessonContent params={params} />
-</Suspense>
+      <Suspense fallback={<LessonSkeleton />}>
+        <BackLink params={params} />
+        <LessonContent params={params} />
+      </Suspense>
     </main>
   );
 }
