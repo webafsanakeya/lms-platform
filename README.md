@@ -3,7 +3,7 @@
 [![CI](https://github.com/webafsanakeya/lms-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/webafsanakeya/lms-platform/actions/workflows/ci.yml)
 [![E2E](https://github.com/webafsanakeya/lms-platform/actions/workflows/e2e.yml/badge.svg)](https://github.com/webafsanakeya/lms-platform/actions/workflows/e2e.yml)
 
-A full-stack learning platform built with Next.js, TypeScript, Prisma 8 and PostgreSQL. Students enroll in courses, read lessons and track their progress; instructors create courses and add lessons; admins manage roles. It has secure authentication, role-based access and a neo-brutalist interface with 3D motion.
+A full-stack learning platform built with Next.js, TypeScript, Prisma 8 and PostgreSQL. Students enroll in courses, read lessons and track their progress; instructors create, edit and publish courses and write lessons in Markdown; admins manage roles. It has secure authentication, role-based access and a neo-brutalist interface with 3D motion.
 
 **Live demo:** https://lms-platform-mu-ten.vercel.app
 
@@ -15,7 +15,7 @@ A full-stack learning platform built with Next.js, TypeScript, Prisma 8 and Post
 </p>
 <p>
   <img src="docs/course.png" alt="Course page with lessons and progress" width="49%">
-  <img src="docs/lesson.png" alt="Lesson page" width="49%">
+  <img src="docs/lesson.png" alt="Lesson page written in Markdown" width="49%">
 </p>
 <p>
   <img src="docs/dashboard.png" alt="Student dashboard" width="49%">
@@ -31,7 +31,10 @@ A full-stack learning platform built with Next.js, TypeScript, Prisma 8 and Post
 
 **For instructors**
 - Create courses (with a live URL preview and validation), publish or unpublish them
-- Add lessons to their own courses; a course can only be changed by its owner
+- Edit a course (the public URL never changes) and delete it, with a two-step confirmation
+- Add lessons to their own courses, edit them and delete them; the other lessons keep their numbers, so student bookmarks keep working
+- Write lessons in Markdown: headings, lists, tables, links and code blocks
+- A course can only be changed by its owner
 
 **For admins**
 - Platform overview (users, courses, enrollments) and a user table where roles can be changed
@@ -45,7 +48,7 @@ A full-stack learning platform built with Next.js, TypeScript, Prisma 8 and Post
 - Row Level Security enabled on every table through Prisma migrations
 - Failed logins are rate limited per email (5) and per IP (20) in a 15-minute window, stored in Postgres because serverless has no shared memory
 - Security headers are set in `next.config.ts` and the `X-Powered-By` header is hidden
-- Lesson content is rendered as plain text, so instructor input can never run as a script
+- Lesson content is written as Markdown but never as HTML: raw HTML is shown as text, images are not allowed, and links open with `rel="noopener noreferrer"`, so instructor input can never run as a script
 - One-click demo login without a password: there is no admin demo, the demo email domain is reserved so nobody can register it, the route refuses to sign in if a demo account's role was changed, and instructors are limited to 20 courses
 
 **Interface**
@@ -57,8 +60,8 @@ A full-stack learning platform built with Next.js, TypeScript, Prisma 8 and Post
 ## Testing
 
 - **Unit tests (Vitest):** validation, progress math, rate limiting and demo accounts. Run with `npm test`.
-- **End-to-end tests (Playwright):** an instructor publishes a course and a lesson, a new student registers, enrolls and completes the lesson, and the dashboard shows the progress. A second suite checks API security rules: 401 without a session, no admin demo login, the reserved demo domain cannot be registered, and 429 after repeated failed logins. Run with `npm run build` and then `npm run test:e2e`.
-- Both run in GitHub Actions on every pull request. The E2E job starts a throwaway Postgres container and applies the migrations, so it never touches real data. The tests create their own course and student, so they do not depend on seed data.
+- **End-to-end tests (Playwright):** an instructor creates and edits a course, adds two lessons, edits one and deletes the other; a new student registers, enrolls, opens the edited lesson and completes it; and the dashboard shows the progress. A second suite checks the API security rules: 401 without a session, 403 for a student editing or deleting, 404 for a course that is not yours, no admin demo login, the reserved demo domain cannot be registered, and 429 after repeated failed logins. Run with `npm run build` and then `npm run test:e2e`.
+- Both run in GitHub Actions on every pull request. The E2E job starts a throwaway Postgres container and applies the migrations, so it never touches real data. The tests create their own course and student, and delete the course afterwards, so they do not depend on seed data.
 
 ## Tech stack
 
@@ -70,6 +73,7 @@ A full-stack learning platform built with Next.js, TypeScript, Prisma 8 and Post
 | Auth | bcryptjs, jose (JWT), httpOnly cookies |
 | Validation | Zod |
 | UI | Tailwind CSS 4, shadcn/ui |
+| Content | react-markdown and remark-gfm (no raw HTML) |
 | Motion and 3D | Motion, three.js with React Three Fiber |
 | Testing and CI | Vitest, Playwright, GitHub Actions (lint, unit tests, E2E tests and build on every pull request) |
 | Hosting | Vercel (Seoul region, next to the database) |
@@ -79,7 +83,7 @@ A full-stack learning platform built with Next.js, TypeScript, Prisma 8 and Post
 - **User**: name, unique email, password hash, role
 - **Course**: title, unique slug, description, price in cents, published flag, belongs to one instructor
 - **Enrollment**: links a user to a course; unique on (user, course)
-- **Lesson**: title, plain-text content and a position inside a course; unique on (course, position)
+- **Lesson**: title, Markdown content and a position inside a course; unique on (course, position)
 - **LessonProgress**: records that a user finished a lesson; unique on (user, lesson)
 
 ## API
@@ -94,12 +98,13 @@ A full-stack learning platform built with Next.js, TypeScript, Prisma 8 and Post
 | POST | `/api/courses/[slug]/enroll` | Student | Enroll in a published course (409 if already enrolled) |
 | POST | `/api/lessons/[id]/complete` | Student | Mark a lesson of an enrolled course as complete |
 | GET, POST | `/api/instructor/courses` | Instructor | List or create the instructor's own courses |
-| PATCH | `/api/instructor/courses/[slug]` | Instructor | Publish or unpublish an own course |
+| PATCH, DELETE | `/api/instructor/courses/[slug]` | Instructor | Edit, publish or unpublish, or delete an own course |
 | GET, POST | `/api/instructor/courses/[slug]/lessons` | Instructor | List or add lessons of an own course |
+| PATCH, DELETE | `/api/instructor/courses/[slug]/lessons/[id]` | Instructor | Edit or delete a lesson of an own course |
 | GET | `/api/admin/users` | Admin | List users (without password hashes) |
 | PATCH | `/api/admin/users/[id]/role` | Admin | Change a user's role (not your own) |
 
-Pages: `/`, `/courses`, `/courses/[slug]`, `/courses/[slug]/lessons/[position]`, `/login`, `/register`, `/dashboard`, `/instructor`, `/instructor/courses/new`, `/instructor/courses/[slug]/lessons`, `/admin`.
+Pages: `/`, `/courses`, `/courses/[slug]`, `/courses/[slug]/lessons/[position]`, `/login`, `/register`, `/dashboard`, `/instructor`, `/instructor/courses/new`, `/instructor/courses/[slug]/edit`, `/instructor/courses/[slug]/lessons`, `/instructor/courses/[slug]/lessons/[id]/edit`, `/admin`.
 
 ## Getting started
 
@@ -161,7 +166,7 @@ src/
     api/            # auth, demo login, enroll, lessons, instructor and admin routes
     courses/        # catalog, course page and lesson pages
     login/ register/ dashboard/ instructor/ admin/
-  components/       # navbar, footer, skeletons, tilt, reveal, 3D scene, shadcn/ui
+  components/       # navbar, footer, skeletons, tilt, reveal, 3D scene, markdown, forms, shadcn/ui
   lib/              # token, session, guards, validations, formatting, progress, demo
   prisma/           # contract.prisma, db client, seed and query scripts
   proxy.ts          # role-based page redirects
@@ -178,8 +183,8 @@ migrations/         # Prisma migration history
 - [x] One-click demo accounts
 - [x] Rate limiting on the login endpoint
 - [x] End-to-end tests for the main flows (Playwright)
-- [ ] Edit and delete for courses and lessons
-- [ ] Markdown lessons with code blocks
+- [x] Edit and delete for courses and lessons
+- [x] Markdown lessons with code blocks
 - [ ] Payments with Stripe (test mode)
 - [ ] An AI study assistant for lessons
 - [ ] Docker setup and cloud deployment
@@ -194,6 +199,8 @@ migrations/         # Prisma migration history
 - Writing end-to-end tests that create their own data, and running them in CI against a throwaway Postgres container
 - Rate limiting on serverless, where memory is not shared, by storing the counters in the database
 - Using CI to catch mistakes such as a file that was never committed, and not merging until the checks are green
+- Treating content written by users as untrusted: rendering Markdown without raw HTML, and checking that a pasted `<script>` is shown as text
+- An end-to-end test found a missing page that unit tests and the build had not caught: a lesson Edit link that pointed to a route that was never committed
 
 ## Author
 
