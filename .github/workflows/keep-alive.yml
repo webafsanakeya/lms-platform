@@ -1,0 +1,15 @@
+name: Keep Supabase active
+
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Load the course catalog (queries the database)
+        run: |
+          curl --fail --silent --show-error --max-time 60 \
+            "https://lms-platform-mu-ten.vercel.app/courses" | grep -q "Browse courses"
